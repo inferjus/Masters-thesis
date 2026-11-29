@@ -1,0 +1,44 @@
+# ==========================================
+# STM32CubeIDE / Eclipse CDT
+# ==========================================
+Debug/
+Release/
+build/
+cmake-build-*/
+
+*.o
+*.obj
+*.d
+*.su
+*.cyclo
+*.elf
+*.bin
+*.hex
+*.srec
+*.list
+*.map
+*.lss
+*.eep
+*.sym
+*.a
+*.lib
+
+# ==========================================
+# IDE and CubeMX configuration
+# ==========================================
+.metadata/
+.settings/
+.mxproject
+*.launch
+*.ioc.bak
+Backup/
+
+# ==========================================
+# System and temporary files
+# ==========================================
+.DS_Store
+Thumbs.db
+*.bak
+*.tmp
+*.swp
+*~
