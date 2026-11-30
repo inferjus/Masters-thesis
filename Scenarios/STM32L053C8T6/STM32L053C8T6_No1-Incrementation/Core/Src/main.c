@@ -34,7 +34,10 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 
-#define NO_OF_MEASUREMENTS	100
+/*XXX	This scenario should be also run with 'done' variable as volatile and nonvolatile and with both -O3 and -O0 optimisation levels.
+ *		'counter' value will be different and it's because of assembly code generated.
+ *		Check "Assembly code for O0, O3, done and volatile done" folder for more information.
+ */
 
 /* USER CODE END PD */
 
@@ -58,8 +61,10 @@ void SystemClock_Config(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
+#define NO_OF_MEASUREMENTS	100
+
 uint32_t counter = 0;
-volatile uint8_t done = 0; //it's defined as volatile because it's used inside of interrupt.
+volatile uint8_t done = 0; //it's defined as volatile because it's used inside of interrupt. || When it is not volatile, counter gets incremented to higher values. You can check .s files to see the difference in the number of instructions used in loop.
 uint32_t measurements[NO_OF_MEASUREMENTS]={0};
 uint64_t sum=0;
 double average=0.0;
@@ -97,14 +102,6 @@ int main(void)
   MX_LPTIM1_Init();
   /* USER CODE BEGIN 2 */
 
-
-  //disable clocks of GPIO ports
-  __HAL_RCC_GPIOA_CLK_DISABLE();
-  __HAL_RCC_GPIOB_CLK_DISABLE();
-  __HAL_RCC_GPIOC_CLK_DISABLE();
-  __HAL_RCC_GPIOH_CLK_DISABLE();
-
-
   //suspend SysTick interrupts to not waste time and cycles of CPU
   HAL_SuspendTick();
 
@@ -138,15 +135,11 @@ int main(void)
 
   asm("NOP");
 
-
-
-
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  while (1)
-  {
+  while (1) {
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -176,11 +169,12 @@ void SystemClock_Config(void)
   /** Initializes the RCC Oscillators according to the specified parameters
   * in the RCC_OscInitTypeDef structure.
   */
-  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSE|RCC_OSCILLATORTYPE_LSE;
-  RCC_OscInitStruct.HSEState = RCC_HSE_ON;
+  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI|RCC_OSCILLATORTYPE_LSE;
   RCC_OscInitStruct.LSEState = RCC_LSE_ON;
+  RCC_OscInitStruct.HSIState = RCC_HSI_ON;
+  RCC_OscInitStruct.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;
   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
-  RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
+  RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSI;
   RCC_OscInitStruct.PLL.PLLMUL = RCC_PLLMUL_4;
   RCC_OscInitStruct.PLL.PLLDIV = RCC_PLLDIV_2;
   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
