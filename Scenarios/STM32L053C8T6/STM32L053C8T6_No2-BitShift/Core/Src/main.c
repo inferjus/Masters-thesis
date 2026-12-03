@@ -230,7 +230,7 @@ void Benchmark_Xorshift32(void) {
 
         /* 'state' is saved to 'sink' to prevent the compiler from treating
          * 'state' as a dead code and optimising out the xorshift calculations
-        */
+         */
         sink = state;
         measurements[i] = counter;
     }
