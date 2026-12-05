@@ -54,10 +54,10 @@ void SystemClock_Config(void);
 /* Division efficiency
  * Things to remember:
  * 	-Do not divide by constant number to avoid compiler optimising
- * 	 division into multiplication and bit shift.
- * 	-Do not divide by 0
+ * 	 division into multiplication and bit shift;
+ * 	-Do not divide by 0;
  * 	-Dividend should be 32 bits wide and both dividend and divisor should
- * 	 depend on the quotient from previous division iteration
+ * 	 depend on the quotient from previous division iteration.
  */
 __attribute__((noinline))
 void Benchmark_Div32(void);
@@ -204,7 +204,7 @@ void HAL_LPTIM_AutoReloadMatchCallback(LPTIM_HandleTypeDef *hlptim) {
     done = 1;
 }
 
-/* Checks how many 32-bit unsigned divide operations canbe performed per second */
+/* Checks how many 32-bit unsigned divide operations can be performed per second */
 __attribute__((noinline))
 void Benchmark_Div32(void) {
     for (uint8_t i = 0; i < NO_OF_MEASUREMENTS; i++) {
