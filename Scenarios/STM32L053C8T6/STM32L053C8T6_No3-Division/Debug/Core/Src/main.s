@@ -254,8 +254,8 @@ SystemClock_Config:
 	ldr	r3, .L12	@ _4,
 @ ../Core/Src/main.c:155:   __HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE1);
 	.loc 1 155 153
-	movs	r1, #128	@ tmp184,
-	lsls	r1, r1, #4	@ tmp142, tmp184,
+	movs	r1, #128	@ tmp182,
+	lsls	r1, r1, #4	@ tmp142, tmp182,
 	orrs	r2, r1	@ _5, tmp142
 @ ../Core/Src/main.c:155:   __HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE1);
 	.loc 1 155 63
@@ -277,129 +277,126 @@ SystemClock_Config:
 @ ../Core/Src/main.c:160:   __HAL_RCC_LSEDRIVE_CONFIG(RCC_LSEDRIVE_LOW);
 	.loc 1 160 81
 	str	r2, [r3, #80]	@ _9, _8->CSR
-@ ../Core/Src/main.c:165:   RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI|RCC_OSCILLATORTYPE_LSE;
+@ ../Core/Src/main.c:165:   RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSE|RCC_OSCILLATORTYPE_LSE;
 	.loc 1 165 36
-	adds	r3, r7, r4	@ tmp144,, tmp191
-	movs	r2, #6	@ tmp145,
+	movs	r1, r4	@ tmp191, tmp189
+	adds	r3, r7, r1	@ tmp144,, tmp191
+	movs	r2, #5	@ tmp145,
 	str	r2, [r3]	@ tmp145, RCC_OscInitStruct.OscillatorType
-@ ../Core/Src/main.c:166:   RCC_OscInitStruct.LSEState = RCC_LSE_ON;
+@ ../Core/Src/main.c:166:   RCC_OscInitStruct.HSEState = RCC_HSE_ON;
 	.loc 1 166 30
-	adds	r3, r7, r4	@ tmp146,, tmp192
-	movs	r2, #128	@ tmp185,
-	lsls	r2, r2, #1	@ tmp147, tmp185,
-	str	r2, [r3, #8]	@ tmp147, RCC_OscInitStruct.LSEState
-@ ../Core/Src/main.c:167:   RCC_OscInitStruct.HSIState = RCC_HSI_ON;
+	adds	r3, r7, r1	@ tmp146,, tmp192
+	movs	r2, #128	@ tmp183,
+	lsls	r2, r2, #9	@ tmp147, tmp183,
+	str	r2, [r3, #4]	@ tmp147, RCC_OscInitStruct.HSEState
+@ ../Core/Src/main.c:167:   RCC_OscInitStruct.LSEState = RCC_LSE_ON;
 	.loc 1 167 30
-	movs	r1, r4	@ tmp193, tmp192
 	adds	r3, r7, r1	@ tmp148,, tmp193
-	movs	r2, #1	@ tmp149,
-	str	r2, [r3, #12]	@ tmp149, RCC_OscInitStruct.HSIState
-@ ../Core/Src/main.c:168:   RCC_OscInitStruct.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;
-	.loc 1 168 41
+	movs	r2, #128	@ tmp184,
+	lsls	r2, r2, #1	@ tmp149, tmp184,
+	str	r2, [r3, #8]	@ tmp149, RCC_OscInitStruct.LSEState
+@ ../Core/Src/main.c:168:   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
+	.loc 1 168 34
 	adds	r3, r7, r1	@ tmp150,, tmp194
-	movs	r2, #16	@ tmp151,
-	str	r2, [r3, #16]	@ tmp151, RCC_OscInitStruct.HSICalibrationValue
-@ ../Core/Src/main.c:169:   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
-	.loc 1 169 34
+	movs	r2, #2	@ tmp151,
+	str	r2, [r3, #40]	@ tmp151, RCC_OscInitStruct.PLL.PLLState
+@ ../Core/Src/main.c:169:   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
+	.loc 1 169 35
 	adds	r3, r7, r1	@ tmp152,, tmp195
-	movs	r2, #2	@ tmp153,
-	str	r2, [r3, #40]	@ tmp153, RCC_OscInitStruct.PLL.PLLState
-@ ../Core/Src/main.c:170:   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSI;
-	.loc 1 170 35
+	movs	r2, #128	@ tmp185,
+	lsls	r2, r2, #9	@ tmp153, tmp185,
+	str	r2, [r3, #44]	@ tmp153, RCC_OscInitStruct.PLL.PLLSource
+@ ../Core/Src/main.c:170:   RCC_OscInitStruct.PLL.PLLMUL = RCC_PLLMUL_4;
+	.loc 1 170 32
 	adds	r3, r7, r1	@ tmp154,, tmp196
-	movs	r2, #0	@ tmp155,
-	str	r2, [r3, #44]	@ tmp155, RCC_OscInitStruct.PLL.PLLSource
-@ ../Core/Src/main.c:171:   RCC_OscInitStruct.PLL.PLLMUL = RCC_PLLMUL_4;
+	movs	r2, #128	@ tmp186,
+	lsls	r2, r2, #11	@ tmp155, tmp186,
+	str	r2, [r3, #48]	@ tmp155, RCC_OscInitStruct.PLL.PLLMUL
+@ ../Core/Src/main.c:171:   RCC_OscInitStruct.PLL.PLLDIV = RCC_PLLDIV_2;
 	.loc 1 171 32
 	adds	r3, r7, r1	@ tmp156,, tmp197
-	movs	r2, #128	@ tmp186,
-	lsls	r2, r2, #11	@ tmp157, tmp186,
-	str	r2, [r3, #48]	@ tmp157, RCC_OscInitStruct.PLL.PLLMUL
-@ ../Core/Src/main.c:172:   RCC_OscInitStruct.PLL.PLLDIV = RCC_PLLDIV_2;
-	.loc 1 172 32
-	adds	r3, r7, r1	@ tmp158,, tmp198
 	movs	r2, #128	@ tmp187,
-	lsls	r2, r2, #15	@ tmp159, tmp187,
-	str	r2, [r3, #52]	@ tmp159, RCC_OscInitStruct.PLL.PLLDIV
-@ ../Core/Src/main.c:173:   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
-	.loc 1 173 7
-	adds	r3, r7, r1	@ tmp160,, tmp199
-	movs	r0, r3	@, tmp160
+	lsls	r2, r2, #15	@ tmp157, tmp187,
+	str	r2, [r3, #52]	@ tmp157, RCC_OscInitStruct.PLL.PLLDIV
+@ ../Core/Src/main.c:172:   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
+	.loc 1 172 7
+	adds	r3, r7, r1	@ tmp158,, tmp198
+	movs	r0, r3	@, tmp158
 	bl	HAL_RCC_OscConfig		@
-	subs	r3, r0, #0	@ tmp161,,
-@ ../Core/Src/main.c:173:   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
-	.loc 1 173 6 discriminator 1
+	subs	r3, r0, #0	@ tmp159,,
+@ ../Core/Src/main.c:172:   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
+	.loc 1 172 6 discriminator 1
 	beq	.L8		@,
-@ ../Core/Src/main.c:175:     Error_Handler();
-	.loc 1 175 5
+@ ../Core/Src/main.c:174:     Error_Handler();
+	.loc 1 174 5
 	bl	Error_Handler		@
 .L8:
-@ ../Core/Src/main.c:180:   RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK|RCC_CLOCKTYPE_SYSCLK
-	.loc 1 180 31
-	movs	r1, #36	@ tmp200,
+@ ../Core/Src/main.c:179:   RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK|RCC_CLOCKTYPE_SYSCLK
+	.loc 1 179 31
+	movs	r1, #36	@ tmp199,
+	adds	r3, r7, r1	@ tmp161,, tmp199
+	movs	r2, #15	@ tmp162,
+	str	r2, [r3]	@ tmp162, RCC_ClkInitStruct.ClockType
+@ ../Core/Src/main.c:181:   RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
+	.loc 1 181 34
 	adds	r3, r7, r1	@ tmp163,, tmp200
-	movs	r2, #15	@ tmp164,
-	str	r2, [r3]	@ tmp164, RCC_ClkInitStruct.ClockType
-@ ../Core/Src/main.c:182:   RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
-	.loc 1 182 34
+	movs	r2, #3	@ tmp164,
+	str	r2, [r3, #4]	@ tmp164, RCC_ClkInitStruct.SYSCLKSource
+@ ../Core/Src/main.c:182:   RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
+	.loc 1 182 35
 	adds	r3, r7, r1	@ tmp165,, tmp201
-	movs	r2, #3	@ tmp166,
-	str	r2, [r3, #4]	@ tmp166, RCC_ClkInitStruct.SYSCLKSource
-@ ../Core/Src/main.c:183:   RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
-	.loc 1 183 35
+	movs	r2, #0	@ tmp166,
+	str	r2, [r3, #8]	@ tmp166, RCC_ClkInitStruct.AHBCLKDivider
+@ ../Core/Src/main.c:183:   RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV1;
+	.loc 1 183 36
 	adds	r3, r7, r1	@ tmp167,, tmp202
 	movs	r2, #0	@ tmp168,
-	str	r2, [r3, #8]	@ tmp168, RCC_ClkInitStruct.AHBCLKDivider
-@ ../Core/Src/main.c:184:   RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV1;
+	str	r2, [r3, #12]	@ tmp168, RCC_ClkInitStruct.APB1CLKDivider
+@ ../Core/Src/main.c:184:   RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
 	.loc 1 184 36
 	adds	r3, r7, r1	@ tmp169,, tmp203
 	movs	r2, #0	@ tmp170,
-	str	r2, [r3, #12]	@ tmp170, RCC_ClkInitStruct.APB1CLKDivider
-@ ../Core/Src/main.c:185:   RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
-	.loc 1 185 36
+	str	r2, [r3, #16]	@ tmp170, RCC_ClkInitStruct.APB2CLKDivider
+@ ../Core/Src/main.c:186:   if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_1) != HAL_OK)
+	.loc 1 186 7
 	adds	r3, r7, r1	@ tmp171,, tmp204
-	movs	r2, #0	@ tmp172,
-	str	r2, [r3, #16]	@ tmp172, RCC_ClkInitStruct.APB2CLKDivider
-@ ../Core/Src/main.c:187:   if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_1) != HAL_OK)
-	.loc 1 187 7
-	adds	r3, r7, r1	@ tmp173,, tmp205
 	movs	r1, #1	@,
-	movs	r0, r3	@, tmp173
+	movs	r0, r3	@, tmp171
 	bl	HAL_RCC_ClockConfig		@
-	subs	r3, r0, #0	@ tmp174,,
-@ ../Core/Src/main.c:187:   if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_1) != HAL_OK)
-	.loc 1 187 6 discriminator 1
+	subs	r3, r0, #0	@ tmp172,,
+@ ../Core/Src/main.c:186:   if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_1) != HAL_OK)
+	.loc 1 186 6 discriminator 1
 	beq	.L9		@,
-@ ../Core/Src/main.c:189:     Error_Handler();
-	.loc 1 189 5
+@ ../Core/Src/main.c:188:     Error_Handler();
+	.loc 1 188 5
 	bl	Error_Handler		@
 .L9:
-@ ../Core/Src/main.c:191:   PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_LPTIM1;
-	.loc 1 191 38
+@ ../Core/Src/main.c:190:   PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_LPTIM1;
+	.loc 1 190 38
+	movs	r3, r7	@ tmp174,
+	movs	r2, #128	@ tmp175,
+	str	r2, [r3]	@ tmp175, PeriphClkInit.PeriphClockSelection
+@ ../Core/Src/main.c:191:   PeriphClkInit.LptimClockSelection = RCC_LPTIM1CLKSOURCE_LSE;
+	.loc 1 191 37
 	movs	r3, r7	@ tmp176,
-	movs	r2, #128	@ tmp177,
-	str	r2, [r3]	@ tmp177, PeriphClkInit.PeriphClockSelection
-@ ../Core/Src/main.c:192:   PeriphClkInit.LptimClockSelection = RCC_LPTIM1CLKSOURCE_LSE;
-	.loc 1 192 37
+	movs	r2, #192	@ tmp181,
+	lsls	r2, r2, #12	@ tmp177, tmp181,
+	str	r2, [r3, #28]	@ tmp177, PeriphClkInit.LptimClockSelection
+@ ../Core/Src/main.c:193:   if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
+	.loc 1 193 7
 	movs	r3, r7	@ tmp178,
-	movs	r2, #192	@ tmp183,
-	lsls	r2, r2, #12	@ tmp179, tmp183,
-	str	r2, [r3, #28]	@ tmp179, PeriphClkInit.LptimClockSelection
-@ ../Core/Src/main.c:194:   if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
-	.loc 1 194 7
-	movs	r3, r7	@ tmp180,
-	movs	r0, r3	@, tmp180
+	movs	r0, r3	@, tmp178
 	bl	HAL_RCCEx_PeriphCLKConfig		@
-	subs	r3, r0, #0	@ tmp181,,
-@ ../Core/Src/main.c:194:   if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
-	.loc 1 194 6 discriminator 1
+	subs	r3, r0, #0	@ tmp179,,
+@ ../Core/Src/main.c:193:   if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
+	.loc 1 193 6 discriminator 1
 	beq	.L11		@,
-@ ../Core/Src/main.c:196:     Error_Handler();
-	.loc 1 196 5
+@ ../Core/Src/main.c:195:     Error_Handler();
+	.loc 1 195 5
 	bl	Error_Handler		@
 .L11:
-@ ../Core/Src/main.c:198: }
-	.loc 1 198 1
+@ ../Core/Src/main.c:197: }
+	.loc 1 197 1
 	nop	
 	mov	sp, r7	@,
 	add	sp, sp, #116	@,,
@@ -423,7 +420,7 @@ SystemClock_Config:
 	.type	HAL_LPTIM_AutoReloadMatchCallback, %function
 HAL_LPTIM_AutoReloadMatchCallback:
 .LFB49:
-	.loc 1 202 69
+	.loc 1 201 69
 	.cfi_startproc
 	@ args = 0, pretend = 0, frame = 8
 	@ frame_needed = 1, uses_anonymous_args = 0
@@ -436,18 +433,18 @@ HAL_LPTIM_AutoReloadMatchCallback:
 	add	r7, sp, #0	@,,
 	.cfi_def_cfa_register 7
 	str	r0, [r7, #4]	@ hlptim, hlptim
-@ ../Core/Src/main.c:203:     HAL_LPTIM_Counter_Stop_IT(&hlptim1);
-	.loc 1 203 5
+@ ../Core/Src/main.c:202:     HAL_LPTIM_Counter_Stop_IT(&hlptim1);
+	.loc 1 202 5
 	ldr	r3, .L15	@ tmp114,
 	movs	r0, r3	@, tmp114
 	bl	HAL_LPTIM_Counter_Stop_IT		@
-@ ../Core/Src/main.c:204:     done = 1;
-	.loc 1 204 10
+@ ../Core/Src/main.c:203:     done = 1;
+	.loc 1 203 10
 	ldr	r3, .L15+4	@ tmp115,
 	movs	r2, #1	@ tmp116,
 	strb	r2, [r3]	@ tmp117, done
-@ ../Core/Src/main.c:205: }
-	.loc 1 205 1
+@ ../Core/Src/main.c:204: }
+	.loc 1 204 1
 	nop	
 	mov	sp, r7	@,
 	add	sp, sp, #8	@,,
@@ -470,7 +467,7 @@ HAL_LPTIM_AutoReloadMatchCallback:
 	.type	Benchmark_Div32, %function
 Benchmark_Div32:
 .LFB50:
-	.loc 1 209 28
+	.loc 1 208 28
 	.cfi_startproc
 	@ args = 0, pretend = 0, frame = 16
 	@ frame_needed = 1, uses_anonymous_args = 0
@@ -483,156 +480,156 @@ Benchmark_Div32:
 	add	r7, sp, #0	@,,
 	.cfi_def_cfa_register 7
 .LBB5:
-@ ../Core/Src/main.c:210:     for (uint8_t i = 0; i < NO_OF_MEASUREMENTS; i++) {
-	.loc 1 210 18
+@ ../Core/Src/main.c:209:     for (uint8_t i = 0; i < NO_OF_MEASUREMENTS; i++) {
+	.loc 1 209 18
 	movs	r3, #15	@ tmp177,
 	adds	r3, r7, r3	@ tmp129,, tmp177
 	movs	r2, #0	@ tmp130,
 	strb	r2, [r3]	@ tmp131, i
-@ ../Core/Src/main.c:210:     for (uint8_t i = 0; i < NO_OF_MEASUREMENTS; i++) {
-	.loc 1 210 5
+@ ../Core/Src/main.c:209:     for (uint8_t i = 0; i < NO_OF_MEASUREMENTS; i++) {
+	.loc 1 209 5
 	b	.L18		@
 .L21:
 .LBB6:
-@ ../Core/Src/main.c:211:         uint32_t dividend = 0x87654321UL + i;
-	.loc 1 211 42
+@ ../Core/Src/main.c:210:         uint32_t dividend = 0x87654321UL + i;
+	.loc 1 210 42
 	movs	r2, #15	@ tmp178,
 	adds	r3, r7, r2	@ tmp132,, tmp178
 	ldrb	r3, [r3]	@ _1, i
-@ ../Core/Src/main.c:211:         uint32_t dividend = 0x87654321UL + i;
-	.loc 1 211 18
+@ ../Core/Src/main.c:210:         uint32_t dividend = 0x87654321UL + i;
+	.loc 1 210 18
 	ldr	r1, .L22	@ tmp179,
 	mov	ip, r1	@ tmp179, tmp179
 	add	r3, r3, ip	@ dividend_24, tmp179
 	str	r3, [r7, #8]	@ dividend_24, dividend
-@ ../Core/Src/main.c:212:         uint32_t divisor  = 3U + (i << 1); //initial non-zero odd divisor
-	.loc 1 212 36
+@ ../Core/Src/main.c:211:         uint32_t divisor  = 3U + (i << 1); //initial non-zero odd divisor
+	.loc 1 211 36
 	adds	r3, r7, r2	@ tmp134,, tmp181
 	ldrb	r3, [r3]	@ _2, i
 	lsls	r3, r3, #1	@ _3, _2,
-@ ../Core/Src/main.c:212:         uint32_t divisor  = 3U + (i << 1); //initial non-zero odd divisor
-	.loc 1 212 18
+@ ../Core/Src/main.c:211:         uint32_t divisor  = 3U + (i << 1); //initial non-zero odd divisor
+	.loc 1 211 18
 	adds	r3, r3, #3	@ divisor_25,
 	str	r3, [r7, #4]	@ divisor_25, divisor
-@ ../Core/Src/main.c:213:         uint32_t quotient = 0;
-	.loc 1 213 18
+@ ../Core/Src/main.c:212:         uint32_t quotient = 0;
+	.loc 1 212 18
 	movs	r3, #0	@ tmp136,
 	str	r3, [r7]	@ tmp136, quotient
-@ ../Core/Src/main.c:215:         counter = 0;
-	.loc 1 215 17
+@ ../Core/Src/main.c:214:         counter = 0;
+	.loc 1 214 17
 	ldr	r3, .L22+4	@ tmp137,
 	movs	r2, #0	@ tmp138,
 	str	r2, [r3]	@ tmp138, counter
-@ ../Core/Src/main.c:216:         done = 0;
-	.loc 1 216 14
+@ ../Core/Src/main.c:215:         done = 0;
+	.loc 1 215 14
 	ldr	r3, .L22+8	@ tmp139,
 	movs	r2, #0	@ tmp140,
 	strb	r2, [r3]	@ tmp141, done
-@ ../Core/Src/main.c:218:         HAL_LPTIM_Counter_Start_IT(&hlptim1, 32768 - 1);
-	.loc 1 218 9
+@ ../Core/Src/main.c:217:         HAL_LPTIM_Counter_Start_IT(&hlptim1, 32768 - 1);
+	.loc 1 217 9
 	ldr	r2, .L22+12	@ tmp142,
 	ldr	r3, .L22+16	@ tmp143,
 	movs	r1, r2	@, tmp142
 	movs	r0, r3	@, tmp143
 	bl	HAL_LPTIM_Counter_Start_IT		@
-@ ../Core/Src/main.c:220:         while (!done) {
-	.loc 1 220 15
+@ ../Core/Src/main.c:219:         while (!done) {
+	.loc 1 219 15
 	b	.L19		@
 .L20:
-@ ../Core/Src/main.c:224:             quotient = dividend / divisor;
-	.loc 1 224 22
+@ ../Core/Src/main.c:223:             quotient = dividend / divisor;
+	.loc 1 223 22
 	ldr	r1, [r7, #4]	@, divisor
 	ldr	r0, [r7, #8]	@, dividend
 	bl	__aeabi_uidiv		@
 	movs	r3, r0	@ quotient_33,
 	str	r3, [r7]	@ quotient_33, quotient
-@ ../Core/Src/main.c:233:             dividend = (dividend ^ (quotient << 16)) + 0x9E3779B9UL;
-	.loc 1 233 46
+@ ../Core/Src/main.c:232:             dividend = (dividend ^ (quotient << 16)) + 0x9E3779B9UL;
+	.loc 1 232 46
 	ldr	r3, [r7]	@ tmp148, quotient
 	lsls	r2, r3, #16	@ _4, tmp148,
-@ ../Core/Src/main.c:233:             dividend = (dividend ^ (quotient << 16)) + 0x9E3779B9UL;
-	.loc 1 233 34
+@ ../Core/Src/main.c:232:             dividend = (dividend ^ (quotient << 16)) + 0x9E3779B9UL;
+	.loc 1 232 34
 	ldr	r3, [r7, #8]	@ tmp149, dividend
 	eors	r3, r2	@ _5, _4
-@ ../Core/Src/main.c:233:             dividend = (dividend ^ (quotient << 16)) + 0x9E3779B9UL;
-	.loc 1 233 22
+@ ../Core/Src/main.c:232:             dividend = (dividend ^ (quotient << 16)) + 0x9E3779B9UL;
+	.loc 1 232 22
 	ldr	r2, .L22+20	@ tmp182,
 	mov	ip, r2	@ tmp182, tmp182
 	add	r3, r3, ip	@ dividend_34, tmp182
 	str	r3, [r7, #8]	@ dividend_34, dividend
-@ ../Core/Src/main.c:234:             divisor  = ((divisor + quotient) & 0xFFFFU) | 1U;
-	.loc 1 234 33
+@ ../Core/Src/main.c:233:             divisor  = ((divisor + quotient) & 0xFFFFU) | 1U;
+	.loc 1 233 33
 	ldr	r2, [r7, #4]	@ tmp151, divisor
 	ldr	r3, [r7]	@ tmp152, quotient
 	adds	r3, r2, r3	@ _6, tmp151, tmp152
-@ ../Core/Src/main.c:234:             divisor  = ((divisor + quotient) & 0xFFFFU) | 1U;
-	.loc 1 234 45
+@ ../Core/Src/main.c:233:             divisor  = ((divisor + quotient) & 0xFFFFU) | 1U;
+	.loc 1 233 45
 	lsls	r3, r3, #16	@ tmp153, _6,
 	lsrs	r3, r3, #16	@ _7, tmp153,
-@ ../Core/Src/main.c:234:             divisor  = ((divisor + quotient) & 0xFFFFU) | 1U;
-	.loc 1 234 21
+@ ../Core/Src/main.c:233:             divisor  = ((divisor + quotient) & 0xFFFFU) | 1U;
+	.loc 1 233 21
 	movs	r2, #1	@ tmp155,
 	orrs	r3, r2	@ divisor_35, tmp155
 	str	r3, [r7, #4]	@ divisor_35, divisor
-@ ../Core/Src/main.c:236:             counter++;
-	.loc 1 236 20
+@ ../Core/Src/main.c:235:             counter++;
+	.loc 1 235 20
 	ldr	r3, .L22+4	@ tmp156,
 	ldr	r3, [r3]	@ counter.3_8, counter
 	adds	r2, r3, #1	@ _9, counter.3_8,
 	ldr	r3, .L22+4	@ tmp157,
 	str	r2, [r3]	@ _9, counter
 .L19:
-@ ../Core/Src/main.c:220:         while (!done) {
-	.loc 1 220 16
+@ ../Core/Src/main.c:219:         while (!done) {
+	.loc 1 219 16
 	ldr	r3, .L22+8	@ tmp158,
 	ldrb	r3, [r3]	@ tmp159, done
 	uxtb	r3, r3	@ done.4_10, tmp159
 	cmp	r3, #0	@ done.4_10,
 	beq	.L20		@,
-@ ../Core/Src/main.c:242:         sink = dividend ^ divisor ^ quotient;
-	.loc 1 242 25
+@ ../Core/Src/main.c:241:         sink = dividend ^ divisor ^ quotient;
+	.loc 1 241 25
 	ldr	r2, [r7, #8]	@ tmp160, dividend
 	ldr	r3, [r7, #4]	@ tmp161, divisor
 	eors	r2, r3	@ _11, tmp161
-@ ../Core/Src/main.c:242:         sink = dividend ^ divisor ^ quotient;
-	.loc 1 242 35
+@ ../Core/Src/main.c:241:         sink = dividend ^ divisor ^ quotient;
+	.loc 1 241 35
 	ldr	r3, [r7]	@ tmp162, quotient
 	eors	r2, r3	@ _12, tmp162
-@ ../Core/Src/main.c:242:         sink = dividend ^ divisor ^ quotient;
-	.loc 1 242 14
+@ ../Core/Src/main.c:241:         sink = dividend ^ divisor ^ quotient;
+	.loc 1 241 14
 	ldr	r3, .L22+24	@ tmp163,
 	str	r2, [r3]	@ _12, sink
-@ ../Core/Src/main.c:243:         measurements[i] = counter;
-	.loc 1 243 21
+@ ../Core/Src/main.c:242:         measurements[i] = counter;
+	.loc 1 242 21
 	movs	r0, #15	@ tmp184,
 	adds	r3, r7, r0	@ tmp164,, tmp184
 	ldrb	r2, [r3]	@ _13, i
-@ ../Core/Src/main.c:243:         measurements[i] = counter;
-	.loc 1 243 25
+@ ../Core/Src/main.c:242:         measurements[i] = counter;
+	.loc 1 242 25
 	ldr	r3, .L22+4	@ tmp165,
 	ldr	r1, [r3]	@ counter.5_14, counter
 	ldr	r3, .L22+28	@ tmp166,
 	lsls	r2, r2, #2	@ tmp167, _13,
 	str	r1, [r2, r3]	@ counter.5_14, measurements[_13]
 .LBE6:
-@ ../Core/Src/main.c:210:     for (uint8_t i = 0; i < NO_OF_MEASUREMENTS; i++) {
-	.loc 1 210 35 discriminator 2
+@ ../Core/Src/main.c:209:     for (uint8_t i = 0; i < NO_OF_MEASUREMENTS; i++) {
+	.loc 1 209 35 discriminator 2
 	adds	r3, r7, r0	@ tmp168,, tmp185
 	ldrb	r2, [r3]	@ i.6_15, i
 	adds	r3, r7, r0	@ tmp169,, tmp186
 	adds	r2, r2, #1	@ tmp170,
 	strb	r2, [r3]	@ tmp171, i
 .L18:
-@ ../Core/Src/main.c:210:     for (uint8_t i = 0; i < NO_OF_MEASUREMENTS; i++) {
-	.loc 1 210 27 discriminator 1
+@ ../Core/Src/main.c:209:     for (uint8_t i = 0; i < NO_OF_MEASUREMENTS; i++) {
+	.loc 1 209 27 discriminator 1
 	movs	r3, #15	@ tmp187,
 	adds	r3, r7, r3	@ tmp172,, tmp187
 	ldrb	r3, [r3]	@ tmp175, i
 	cmp	r3, #99	@ tmp175,
 	bls	.L21		@,
 .LBE5:
-@ ../Core/Src/main.c:245: }
-	.loc 1 245 1
+@ ../Core/Src/main.c:244: }
+	.loc 1 244 1
 	nop	
 	nop	
 	mov	sp, r7	@,
@@ -662,7 +659,7 @@ Benchmark_Div32:
 	.type	Error_Handler, %function
 Error_Handler:
 .LFB51:
-	.loc 1 259 1
+	.loc 1 258 1
 	.cfi_startproc
 	@ args = 0, pretend = 0, frame = 0
 	@ frame_needed = 1, uses_anonymous_args = 0
@@ -689,8 +686,8 @@ Error_Handler:
 .L25:
 .LBE8:
 .LBE7:
-@ ../Core/Src/main.c:263:   while (1)
-	.loc 1 263 9
+@ ../Core/Src/main.c:262:   while (1)
+	.loc 1 262 9
 	nop	
 	b	.L25		@
 	.cfi_endproc
@@ -1723,7 +1720,7 @@ Error_Handler:
 	.uleb128 0x1e
 	.4byte	.LASF10318
 	.byte	0x1
-	.2byte	0x102
+	.2byte	0x101
 	.byte	0x6
 	.4byte	.LFB51
 	.4byte	.LFE51-.LFB51
@@ -1735,12 +1732,12 @@ Error_Handler:
 	.4byte	.LBB7
 	.4byte	.LBE7-.LBB7
 	.byte	0x1
-	.2byte	0x106
+	.2byte	0x105
 	.byte	0x3
 	.byte	0
 	.uleb128 0x12
 	.4byte	.LASF10319
-	.byte	0xd1
+	.byte	0xd0
 	.4byte	.LFB50
 	.4byte	.LFE50-.LFB50
 	.uleb128 0x1
@@ -1751,7 +1748,7 @@ Error_Handler:
 	.4byte	.LBE5-.LBB5
 	.uleb128 0x16
 	.ascii	"i\000"
-	.byte	0xd2
+	.byte	0xd1
 	.byte	0x12
 	.4byte	0x94
 	.uleb128 0x2
@@ -1762,7 +1759,7 @@ Error_Handler:
 	.4byte	.LBE6-.LBB6
 	.uleb128 0x9
 	.4byte	.LASF10320
-	.byte	0xd3
+	.byte	0xd2
 	.byte	0x12
 	.4byte	0xa5
 	.uleb128 0x2
@@ -1770,7 +1767,7 @@ Error_Handler:
 	.sleb128 -16
 	.uleb128 0x9
 	.4byte	.LASF10321
-	.byte	0xd4
+	.byte	0xd3
 	.byte	0x12
 	.4byte	0xa5
 	.uleb128 0x2
@@ -1778,7 +1775,7 @@ Error_Handler:
 	.sleb128 -20
 	.uleb128 0x9
 	.4byte	.LASF10322
-	.byte	0xd5
+	.byte	0xd4
 	.byte	0x12
 	.4byte	0xa5
 	.uleb128 0x2
@@ -1789,7 +1786,7 @@ Error_Handler:
 	.byte	0
 	.uleb128 0x12
 	.4byte	.LASF10323
-	.byte	0xca
+	.byte	0xc9
 	.4byte	.LFB49
 	.4byte	.LFE49-.LFB49
 	.uleb128 0x1
@@ -1798,7 +1795,7 @@ Error_Handler:
 	.uleb128 0x20
 	.4byte	.LASF10332
 	.byte	0x1
-	.byte	0xca
+	.byte	0xc9
 	.byte	0x3d
 	.4byte	0x728
 	.uleb128 0x2
