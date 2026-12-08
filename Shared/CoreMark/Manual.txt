@@ -1,0 +1,75 @@
+1. *Press RMB (Right Mouse Button) on CubeIDE project* -> New -> Folder -> Advanced -> Link to alternate location (Linked Folder) -> *write benchmark's location "WORKSPACE_LOC/Shared/CoreMark" into the path field* -> Finish
+2. *Press RMB (Right Mouse Button) on CubeIDE project* -> Properties -> C/C++ Build -> Settings -> Tool Settings -> MCU/MPU GCC Compiler -> Include paths -> *remember to choose correct configuration* -> Add… -> Workspace -> *choose your project, then choose CoreMark folder* -> OK
+3. *Add "int coremark_main(void);" function prototype to main.c* -> *call "coremark_main();" after initialisation (USER CODE BEGIN 2 section)*
+4. *increase Stack Size to 0x800 in ".ioc" file (STM32CubeMX) for -O3 optimisation and to 0xC00 for -O0 optimisation*
+5. *Edit "core_portme.c": *
+#include <stdarg.h>
+#include <stdio.h>
+#include "main.h"
+
+CORETIMETYPE barebones_clock() { return HAL_GetTick(); }
+
+*comment out "//#define EE_TICKS_PER_SEC           (CLOCKS_PER_SEC / TIMER_RES_DIVIDER)"*
+
+void start_time(void) { start_time_val = HAL_GetTick(); }
+void stop_time(void) { stop_time_val = HAL_GetTick(); }
+CORE_TICKS get_time(void) { return (stop_time_val - start_time_val); }
+secs_ret time_in_secs(CORE_TICKS ticks) { return ((secs_ret)ticks) / (secs_ret)EE_TICKS_PER_SEC; }
+void
+portable_init(core_portable *p, int *argc, char *argv[]) { }
+
+char coremark_output[768];
+static size_t coremark_output_idx = 0;
+int ee_printf(const char *fmt, ...) {
+    if (coremark_output_idx >= sizeof(coremark_output) - 1)
+    {
+        return 0;
+    }
+    va_list args;
+    va_start(args, fmt);
+    int written = vsnprintf(&coremark_output[coremark_output_idx],
+                            sizeof(coremark_output) - coremark_output_idx,
+                            fmt, args);
+    va_end(args);
+
+    if (written > 0)
+    {
+        size_t adv = (size_t)written;
+        if (coremark_output_idx + adv >= sizeof(coremark_output))
+        {
+            coremark_output_idx = sizeof(coremark_output) - 1;
+        }
+        else
+        {
+            coremark_output_idx += adv;
+        }
+    }
+    return written;
+}
+
+6. *Edit "core_portme.h": *
+/* --- Custom --- */
+#include <stddef.h>
+
+#define MAIN_HAS_NOARGC 1
+#define main coremark_main
+
+#define EE_TICKS_PER_SEC 1000
+#define MEM_METHOD MEM_STATIC
+#define MEM_LOCATION "STATIC"
+#define TOTAL_DATA_SIZE 2000
+
+#ifndef ITERATIONS
+#define ITERATIONS 0
+#endif
+
+#ifndef COMPILER_FLAGS
+#define COMPILER_FLAGS "-O3"
+#endif
+
+#define HAS_FLOAT 1
+#define HAS_TIME_H 0
+#define USE_CLOCK 0
+#define HAS_STDIO 0
+#define HAS_PRINTF 0
+/* --- End of Custom --- */
