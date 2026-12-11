@@ -1,8 +1,10 @@
 1. *Press RMB (Right Mouse Button) on CubeIDE project* -> New -> Folder -> Advanced -> Link to alternate location (Linked Folder) -> *write benchmark's location "WORKSPACE_LOC/Shared/CoreMark" into the path field* -> Finish
 2. *Press RMB (Right Mouse Button) on CubeIDE project* -> Properties -> C/C++ Build -> Settings -> Tool Settings -> MCU/MPU GCC Compiler -> Include paths -> *remember to choose correct configuration* -> Add… -> Workspace -> *choose your project, then choose CoreMark folder* -> OK
 3. *Add "int coremark_main(void);" function prototype to main.c* -> *call "coremark_main();" after initialisation (USER CODE BEGIN 2 section)*
-4. *increase Stack Size to 0xC00 in ".ioc" file (STM32CubeMX) for -O0 optimisation, eventually to 0x800  for -O3 optimisation*
-5. *Edit "core_portme.c": *
+4. *increase Stack Size to 0xC00 in ".ioc" file (STM32CubeMX) for -O0 optimisation, eventually to 0x800  for -O3 optimisation, and Heap Size to 0x400 (for printf formatting) *
+5. *Press RMB on CubeIDE project* -> Properties -> C/C++ Build -> Settings -> Tool Settings -> MCU/MPU Settings -> *check "Use float with printf from newlib-nano (-u _printf_float)" (remember to apply to all configurations)* -> Apply and Close
+5.5*Make sure code in "core_portme.c" and "core_portme.h" files looks the same as the code in steps 6. and 7. *
+6. *Edit "core_portme.c": *
 #include <stdarg.h>
 #include <stdio.h>
 #include "main.h"
@@ -47,7 +49,7 @@ int ee_printf(const char *fmt, ...) {
     return written;
 }
 
-6. *Edit "core_portme.h": *
+7. *Edit "core_portme.h": *
 /* --- Custom --- */
 #include <stddef.h>
 

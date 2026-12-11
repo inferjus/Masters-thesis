@@ -15,6 +15,9 @@
   *
   ******************************************************************************
   */
+
+//https://github.com/eembc/coremark/
+
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
@@ -59,6 +62,9 @@ int coremark_main(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
+#warning "Remember to check optimisation level of the project.\
+	In CoreMark, do it by checking 'COMPILER_FLAGS' define in core_portme.h."
+
 /* USER CODE END 0 */
 
 /**
@@ -93,6 +99,16 @@ int main(void)
   /* USER CODE BEGIN 2 */
 
   coremark_main();
+
+  /* Check variables:
+   * 	coremark_output   - text report buffer containing:
+   * 		-CoreMark 1.0 / Iterations/Sec (primary score; divide by MHz for CoreMark/MHz)
+   *    	-Total ticks (execution time in ms, must be >= 10000 ms)
+   *    	-Iterations (total number of executed benchmark loops)
+   *    	-CRC checksums (crclist, crcmatrix, crcstate, crcfinal) & validation status
+   * 	start_time_val    - start timestamp in ms from HAL_GetTick() (in core_portme.c)
+   * 	stop_time_val     - stop timestamp in ms from HAL_GetTick() (in core_portme.c)
+   */
 
   /* USER CODE END 2 */
 

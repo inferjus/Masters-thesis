@@ -1,0 +1,137 @@
+1. *Press RMB (Right Mouse Button) on CubeIDE project* -> New -> Folder -> Advanced -> Link to alternate location (Linked Folder) -> *write benchmark's location "WORKSPACE_LOC/Shared/Whetstone" into the path field* -> Finish
+2. *Press RMB (Right Mouse Button) on CubeIDE project* -> Properties -> C/C++ Build -> Settings -> Tool Settings -> MCU/MPU GCC Linker -> Libraries -> *make sure "Use C math library (-Wl,--start-group -lc -lm -Wl,--end-group)" checkbox is set*
+3. *Add "int whetstone_main(void);" function prototype to main.c* -> *call "whetstone_main();" after initialisation (USER CODE BEGIN 2 section)*
+4. *increase Stack Size to 0x800 in ".ioc" file (STM32CubeMX)*
+4.5*Make sure code in "whetstone.c" looks the same as the code in step 5.*
+5. *Edit "core_portme.c": *
+/* --- Custom --- */
+//#define PRINTOUT
+/* --- End of Custom --- */
+
+/* --- Custom --- */
+//#include <time.h>
+#include <stdarg.h>
+#include <stddef.h>
+#include <stdint.h>
+#include "main.h"
+
+#ifndef WHETSTONE_LOOP
+#define WHETSTONE_LOOP 1000L
+#endif
+/* --- End of Custom --- */
+
+/* --- Custom --- */
+volatile double whetstone_sink = 0.0;
+uint32_t whetstone_time_ms = 0;
+double whetstone_kips = 0.0;
+double whetstone_mwips = 0.0;
+char whetstone_output[512];
+static size_t whetstone_output_idx = 0;
+
+static void whetstone_printf(const char *fmt, ...)
+{
+	if (whetstone_output_idx >= sizeof(whetstone_output) - 1) {
+		return;
+	}
+	va_list args;
+	va_start(args, fmt);
+	int written = vsnprintf(&whetstone_output[whetstone_output_idx],
+	                        sizeof(whetstone_output) - whetstone_output_idx,
+	                        fmt, args);
+	va_end(args);
+
+	if (written > 0) {
+		size_t adv = (size_t)written;
+		if (whetstone_output_idx + adv >= sizeof(whetstone_output)) {
+			whetstone_output_idx = sizeof(whetstone_output) - 1;
+		} else {
+			whetstone_output_idx += adv;
+		}
+	}
+}
+/* --- End of Custom --- */
+
+/* --- Custom --- */
+//	long startsec, finisec;
+//	float KIPS;
+//	int continuous;
+	uint32_t start_ms, finish_ms;
+
+	whetstone_output_idx = 0;
+	whetstone_output[0] = '\0';
+
+	loopstart = WHETSTONE_LOOP;
+//#ifdef SMALL_PROBLEM_SIZE
+//	loopstart = 2500;
+//#else
+//	loopstart = 100000;		/* see the note about LOOP below */
+//#endif
+//	continuous = 0;
+//
+//	II = 1;		/* start at the first arg (temp use of II here) */
+//	while (II < argc) {
+//		if (strncmp(argv[II], "-c", 2) == 0 || argv[II][0] == 'c') {
+//			continuous = 1;
+//		} else if (atol(argv[II]) > 0) {
+//			loopstart = atol(argv[II]);
+//		} else {
+//			fprintf(stderr, USAGE);
+//			return(1);
+//		}
+//		II++;
+//	}
+/* --- End of Custom --- */
+
+/* --- Custom --- */
+//	startsec = time(0);
+	start_ms = HAL_GetTick();
+/* --- End of Custom --- */
+
+/* --- Custom --- */
+//	finisec = time(0);
+	finish_ms = HAL_GetTick();
+
+	/* Prevent -O3 dead-code elimination */
+	whetstone_sink = X1 + X2 + X3 + X4 + X + Y + Z + E1[1] + E1[2] + E1[3] + E1[4];
+/* --- End of Custom --- */
+
+/* --- Custom --- */
+//	printf("\n");
+//#if 0
+//	if (finisec-startsec <= 0) {
+//		printf("Insufficient duration- Increase the LOOP count\n");
+//		return(1);
+//	}
+//
+//	printf("Loops: %ld, Iterations: %d, Duration: %ld sec.\n",
+//			LOOP, II, finisec-startsec);
+//
+//	KIPS = (100.0*LOOP*II)/(float)(finisec-startsec);
+//	if (KIPS >= 1000.0)
+//		printf("C Converted Double Precision Whetstones: %.1f MIPS\n", KIPS/1000.0);
+//	else
+//		printf("C Converted Double Precision Whetstones: %.1f KIPS\n", KIPS);
+//#endif
+//	if (continuous)
+//		goto LCONT;
+
+	whetstone_time_ms = finish_ms - start_ms;
+	if (whetstone_time_ms == 0) {
+		whetstone_printf("Insufficient duration - Increase WHETSTONE_LOOP\r\n");
+		return 1;
+	}
+
+	double time_sec = (double)whetstone_time_ms / 1000.0;
+	whetstone_kips  = (100.0 * (double)LOOP * (double)II) / time_sec;
+	whetstone_mwips = whetstone_kips / 1000.0;
+
+	uint32_t mwips_int  = (uint32_t)whetstone_mwips;
+	uint32_t mwips_frac = (uint32_t)((whetstone_mwips - (double)mwips_int) * 1000.0);
+
+	whetstone_printf("Loops: %ld, Iterations: %d, Duration: %lu ms | Speed: %lu.%03lu MWIPS (%lu KIPS)\r\n",
+	                 LOOP, II,
+	                 (unsigned long)whetstone_time_ms,
+	                 (unsigned long)mwips_int,
+	                 (unsigned long)mwips_frac,
+	                 (unsigned long)whetstone_kips);
+/* --- End of Custom --- */
