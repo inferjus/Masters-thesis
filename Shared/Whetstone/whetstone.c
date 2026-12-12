@@ -66,7 +66,7 @@ C**********************************************************************
 *	-variables X1, X2, X3, X4, X, Y, Z, E1 are added
 *	  to volatile whetstone_sink variable to prevent
 *	  dead code optimisation;
-*	-replaced printf() with whetstone_printf()
+*	-replaced printf() with whetstone_printf().
 */
 /* --- End of Custom --- */
 
