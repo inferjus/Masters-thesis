@@ -1,3 +1,5 @@
+Access date: 07.12.2026	Commit: 1f483d5	Source: https://github.com/eembc/coremark
+
 1. *Press RMB (Right Mouse Button) on CubeIDE project* -> New -> Folder -> Advanced -> Link to alternate location (Linked Folder) -> *write benchmark's location "WORKSPACE_LOC/Shared/CoreMark" into the path field* -> Finish
 2. *Press RMB (Right Mouse Button) on CubeIDE project* -> Properties -> C/C++ Build -> Settings -> Tool Settings -> MCU/MPU GCC Compiler -> Include paths -> *remember to choose correct configuration* -> Add… -> Workspace -> *choose your project, then choose CoreMark folder* -> OK
 3. *Add "int coremark_main(void);" function prototype to main.c* -> *call "coremark_main();" after initialisation (USER CODE BEGIN 2 section)*

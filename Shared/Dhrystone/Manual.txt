@@ -1,0 +1,221 @@
+Access date: 12.12.2026	Commit: b93f949	Source: https://github.com/llvm/llvm-test-suite/tree/main/SingleSource/Benchmarks/Dhrystone
+
+1. *Press RMB (Right Mouse Button) on CubeIDE project* -> New -> Folder -> Advanced -> Link to alternate location (Linked Folder) -> *write benchmark's location "WORKSPACE_LOC/Shared/Dhrystone" into the path field* -> Finish
+2. *Press RMB (Right Mouse Button) on CubeIDE project* -> Properties -> C/C++ Build -> Settings -> Tool Settings -> MCU/MPU GCC Compiler -> Preprocessor -> Defined symbols (-D) -> *remember to choose correct configuration (or All configurations)* -> Add…:
+   - *add "DHRYSTONE_SMALL_RAM" for MCUs with <= 8 KB SRAM (e.g. STM32L053C8T6)*
+   - *add "DHRYSTONE_NOINLINE" to prevent cross-procedure inlining at -O3 (follows official Weicker rules)*
+   - *optionally add "DHRYSTONE_LOOPS=1500000L" for faster MCUs (default is 500000L)*
+	*Optionally, you can put these defines in main.h*
+3. *Add "int dhrystone_main(void);" function prototype to main.c (USER CODE BEGIN PFP section)* -> *call "dhrystone_main();" after initialisation (USER CODE BEGIN 2 section)*
+4. *In ".ioc" file (STM32CubeMX -> Project Manager): keep at least default Minimum Stack Size (0x400) and Minimum Heap Size (0x200) (required by malloc() for two RecordType structs; you may increase Stack Size to 0x600 for safety)*
+4.5 *Make sure code in "dry.c" looks the same as the code in step 5.*
+5. *Edit "dry.c":*
+
+/* --- Custom --- */
+//#include <time.h>
+#include <stdarg.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include "main.h"
+
+/* Default loop count (override via -DDHRYSTONE_LOOPS=... in project settings) */
+#ifndef DHRYSTONE_LOOPS
+#define DHRYSTONE_LOOPS 500000L
+#endif
+
+/* Define DHRYSTONE_SMALL_RAM for MCUs with <= 8 KB SRAM (e.g. STM32L053C8T6).
+ * Max accessed index in Proc8 is Array2Glob[28][9], so [30][30] (3600 B) fits in 8 KB SRAM. */
+#ifdef DHRYSTONE_SMALL_RAM
+#define ARR2_DIM 30
+#else
+#define ARR2_DIM 51
+#endif
+
+/* Define DHRYSTONE_NOINLINE to prevent cross-procedure inlining at -O3 */
+#ifdef DHRYSTONE_NOINLINE
+#define DHRY_FUNC_ATTR __attribute__((noinline))
+#else
+#define DHRY_FUNC_ATTR
+#endif
+/* --- End of Custom --- */
+
+/* --- Custom --- */
+//#ifdef SMALL_PROBLEM_SIZE
+//#define LOOPS	2000000
+//#else
+//#define LOOPS	100000000
+//#endif
+#define LOOPS	DHRYSTONE_LOOPS
+/* --- End of Custom --- */
+
+/* --- Custom --- */
+//#define CLOCK
+/* --- End of Custom --- */
+
+/* --- Custom --- */
+//#define HZ	60		/* times(2) returns 1/60 second (most) */
+#define HZ	1000
+/* --- End of Custom --- */
+
+/* --- Custom --- */
+//typedef int	Array2Dim[51][51];
+typedef int	Array2Dim[ARR2_DIM][ARR2_DIM];
+/* --- End of Custom --- */
+
+/* --- Custom --- */
+//extern Enumeration	Func1();
+//extern boolean		Func2();
+DHRY_FUNC_ATTR Enumeration	Func1(CapitalLetter CharPar1, CapitalLetter CharPar2);
+DHRY_FUNC_ATTR boolean		Func2(String30 StrParI1, String30 StrParI2);
+/* --- End of Custom --- */
+
+/* --- Custom --- */
+//int Proc0();
+//int Proc1();
+//int Proc2();
+//int Proc3();
+//int Proc4();
+//int Proc5();
+//int Proc6();
+//int Proc7();
+//int Proc8();
+int Proc0(void);
+DHRY_FUNC_ATTR void Proc1(REG RecordPtr PtrParIn);
+DHRY_FUNC_ATTR void Proc2(OneToFifty *IntParIO);
+DHRY_FUNC_ATTR void Proc3(RecordPtr *PtrParOut);
+DHRY_FUNC_ATTR void Proc4(void);
+DHRY_FUNC_ATTR void Proc5(void);
+DHRY_FUNC_ATTR void Proc6(REG Enumeration EnumParIn, REG Enumeration *EnumParOut);
+DHRY_FUNC_ATTR void Proc7(OneToFifty IntParI1, OneToFifty IntParI2, OneToFifty *IntParOut);
+DHRY_FUNC_ATTR void Proc8(Array1Dim Array1Par, Array2Dim Array2Par, OneToFifty IntParI1, OneToFifty IntParI2);
+
+volatile int dhrystone_sink = 0;
+uint32_t dhrystone_time_ms = 0;
+double   dhrystone_per_sec = 0.0;
+double   dhrystone_dmips   = 0.0;
+uint8_t  dhrystone_valid   = 0;
+char     dhrystone_output[512];
+static size_t dhrystone_output_idx = 0;
+
+static void dhrystone_printf(const char *fmt, ...)
+{
+	if (dhrystone_output_idx >= sizeof(dhrystone_output) - 1) {
+		return;
+	}
+	va_list args;
+	va_start(args, fmt);
+	int written = vsnprintf(&dhrystone_output[dhrystone_output_idx],
+	                        sizeof(dhrystone_output) - dhrystone_output_idx,
+	                        fmt, args);
+	va_end(args);
+
+	if (written > 0) {
+		size_t adv = (size_t)written;
+		if (dhrystone_output_idx + adv >= sizeof(dhrystone_output)) {
+			dhrystone_output_idx = sizeof(dhrystone_output) - 1;
+		} else {
+			dhrystone_output_idx += adv;
+		}
+	}
+}
+/* --- End of Custom --- */
+
+/* --- Custom --- */
+//main()
+//{
+//	Proc0();
+//        return 0;
+//}
+int dhrystone_main(void)
+{
+	return Proc0();
+}
+/* --- End of Custom --- */
+
+/* --- Custom --- */
+//Proc0()
+int Proc0(void)
+/* --- End of Custom --- */
+
+/* --- Custom --- */
+	uint32_t		starttime_ms;
+	uint32_t		endtime_ms;
+	uint32_t		benchtime_ms;
+
+	dhrystone_output_idx = 0;
+	dhrystone_output[0] = '\0';
+	dhrystone_valid = 0;
+/* --- End of Custom --- */
+
+/* --- Custom --- */
+	if (PtrGlbNext == NULL || PtrGlb == NULL)
+	{
+		dhrystone_printf("ERROR: malloc failed - increase Heap Size!\r\n");
+		return 1;
+	}
+/* --- End of Custom --- */
+
+/* --- Custom --- */
+	starttime_ms = HAL_GetTick();
+/* --- End of Custom --- */
+
+/* --- Custom --- */
+	endtime_ms = HAL_GetTick();
+	benchtime_ms = endtime_ms - starttime_ms;
+	dhrystone_time_ms = benchtime_ms;
+
+	/* Prevent -O3 dead-code elimination */
+	dhrystone_sink = IntGlob + BoolGlob + (int)Char1Glob + (int)Char2Glob +
+	                 Array1Glob[8] + Array2Glob[8][7] +
+	                 PtrGlb->IntComp + PtrGlbNext->IntComp +
+	                 IntLoc1 + IntLoc2 + IntLoc3 + (int)EnumLoc;
+
+	/* Verify final variable states against Dhrystone 1.1 reference values */
+	if (IntGlob == 5 &&
+	    BoolGlob == 1 &&
+	    Char1Glob == 'A' &&
+	    Char2Glob == 'B' &&
+	    Array1Glob[8] == 7 &&
+	    Array2Glob[8][7] == (10 + (int)LOOPS) &&
+	    PtrGlb->IntComp == 5 &&
+	    PtrGlbNext->IntComp == 5 &&
+	    IntLoc1 == 7 &&
+	    IntLoc2 == 39 &&
+	    IntLoc3 == 9 &&
+	    EnumLoc == Ident2)
+	{
+		dhrystone_valid = 1;
+	}
+
+	if (benchtime_ms < 2000)
+	{
+		dhrystone_printf("Measured time too small (< 2000 ms) - increase DHRYSTONE_LOOPS\r\n");
+	}
+	else
+	{
+		double time_sec = (double)benchtime_ms / (double)HZ;
+		dhrystone_per_sec = (double)LOOPS / time_sec;
+		dhrystone_dmips   = dhrystone_per_sec / 1757.0;
+
+		uint32_t dmips_int  = (uint32_t)dhrystone_dmips;
+		uint32_t dmips_frac = (uint32_t)((dhrystone_dmips - (double)dmips_int) * 1000.0);
+
+		dhrystone_printf("Dhrystone(%s) | Runs: %ld | Time: %lu ms | Valid: %u | Speed: %lu.%03lu DMIPS (%lu Dhrystones/s)\r\n",
+		                 Version,
+		                 (long)LOOPS,
+		                 (unsigned long)dhrystone_time_ms,
+		                 (unsigned int)dhrystone_valid,
+		                 (unsigned long)dmips_int,
+		                 (unsigned long)dmips_frac,
+		                 (unsigned long)dhrystone_per_sec);
+	}
+
+	free(PtrGlb);
+	free(Next_Ptr_Glob);
+
+	return 0;
+/* --- End of Custom --- */
+
+/* Note: Also convert K&R function definitions of Proc1..Proc8 and Func1..Func3
+   to ANSI C signatures prefixed with DHRY_FUNC_ATTR (e.g. DHRY_FUNC_ATTR void Proc1(REG RecordPtr PtrParIn)). */

@@ -1,3 +1,5 @@
+Access date: 11.12.2026	Commit: 2cdb7c0	Source: https://github.com/llvm/llvm-test-suite/tree/main/SingleSource/Benchmarks/Misc
+
 1. *Press RMB (Right Mouse Button) on CubeIDE project* -> New -> Folder -> Advanced -> Link to alternate location (Linked Folder) -> *write benchmark's location "WORKSPACE_LOC/Shared/Whetstone" into the path field* -> Finish
 2. *Press RMB (Right Mouse Button) on CubeIDE project* -> Properties -> C/C++ Build -> Settings -> Tool Settings -> MCU/MPU GCC Linker -> Libraries -> *make sure "Use C math library (-Wl,--start-group -lc -lm -Wl,--end-group)" checkbox is set*
 3. *Add "int whetstone_main(void);" function prototype to main.c* -> *call "whetstone_main();" after initialisation (USER CODE BEGIN 2 section)*
