@@ -1,12 +1,14 @@
 Access date: 14.12.2026	Commit: 9f64ba3	Source: https://github.com/ARM-software/CMSIS-DSP
 
+1. *Press RMB (Right Mouse Button) on CubeIDE project* -> New -> Folder -> Advanced -> Link to alternate location (Linked Folder) -> *write "WORKSPACE_LOC/Shared/CMSIS-DSP/Include" into the path field* -> Finish
+2. *Press RMB (Right Mouse Button) on CubeIDE project* -> New -> Folder -> Advanced -> Link to alternate location (Linked Folder) -> *write "WORKSPACE_LOC/Shared/CMSIS-DSP/PrivateInclude" into the path field* -> Finish
 
 !--- TODO ---!
 Write a manual with steps explaining how to implement CMSIS-DSP into project
 Manual below is for Whetstone
 
 
-1. *Press RMB (Right Mouse Button) on CubeIDE project* -> New -> Folder -> Advanced -> Link to alternate location (Linked Folder) -> *write benchmark's location "WORKSPACE_LOC/Shared/Whetstone" into the path field* -> Finish
+
 2. *Press RMB (Right Mouse Button) on CubeIDE project* -> Properties -> C/C++ Build -> Settings -> Tool Settings -> MCU/MPU GCC Linker -> Libraries -> *make sure "Use C math library (-Wl,--start-group -lc -lm -Wl,--end-group)" checkbox is set*
 3. *Add "int whetstone_main(void);" function prototype to main.c* -> *call "whetstone_main();" after initialisation (USER CODE BEGIN 2 section)*
 4. *increase Stack Size to 0x800 in ".ioc" file (STM32CubeMX)*

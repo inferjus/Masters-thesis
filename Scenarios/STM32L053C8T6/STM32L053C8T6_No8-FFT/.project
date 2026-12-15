@@ -29,4 +29,11 @@
 		<nature>org.eclipse.cdt.managedbuilder.core.managedBuildNature</nature>
 		<nature>org.eclipse.cdt.managedbuilder.core.ScannerConfigNature</nature>
 	</natures>
+	<linkedResources>
+		<link>
+			<name>CMSIS-DSP</name>
+			<type>2</type>
+			<locationURI>WORKSPACE_LOC/Shared/CMSIS-DSP</locationURI>
+		</link>
+	</linkedResources>
 </projectDescription>
