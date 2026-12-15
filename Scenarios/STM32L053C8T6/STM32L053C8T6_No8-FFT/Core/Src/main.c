@@ -103,6 +103,10 @@ int main(void)
   MX_GPIO_Init();
   /* USER CODE BEGIN 2 */
 
+  fft_benchmark_run();
+
+  asm("NOP");
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
