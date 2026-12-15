@@ -1,147 +1,60 @@
 Access date: 14.12.2026	Commit: 9f64ba3	Source: https://github.com/ARM-software/CMSIS-DSP
 
-1. *Press RMB (Right Mouse Button) on CubeIDE project* -> New -> Folder -> Advanced -> Link to alternate location (Linked Folder) -> *write "WORKSPACE_LOC/Shared/CMSIS-DSP/Include" into the path field* -> Finish
-2. *Press RMB (Right Mouse Button) on CubeIDE project* -> New -> Folder -> Advanced -> Link to alternate location (Linked Folder) -> *write "WORKSPACE_LOC/Shared/CMSIS-DSP/PrivateInclude" into the path field* -> Finish
+1. *Press RMB (Right Mouse Button) on CubeIDE project* -> New -> Folder -> Advanced -> Link to alternate location (Linked Folder) -> *write "WORKSPACE_LOC/Shared/CMSIS-DSP" into the path field* -> Finish
+2. *Select all newly added Source subfolders* -> *Uncheck: BasicMathFunctions, CommonTables, ComplexMathFunctions, StatisticsFunctions, SupportFunctions, TransformFunctions* -> *Press RMB* -> Resource Configurations -> Exclude from Build -> *Select Debug and Release* -> OK
+3. *Press RMB (Right Mouse Button) on CubeIDE project* -> Properties -> C/C++ Build -> Settings -> Tool Settings -> MCU/MPU GCC Compiler -> Include paths -> *choose all configurations* -> Add… -> Workspace -> *choose your project, then choose CMSIS-DSP/Include folder* -> OK
+4. *Repeat step 3. for CMSIS-DSP/PrivateInclude folder*
+5. *Press RMB on CMSIS-DSP folder* -> Properties -> Resource -> Add Filter
+5.1 Exclude all -> Folders + All children (recursive) -> Regular expression -> *put into text field "^(Bayes|Controller|Distance|Filtering|Interpolation|Matrix|QuaternionMath|SVM|Window)Functions$"*
+5.2 Exclude all -> Files + All children (recursive) -> *put into text field "arm_*.c" -> OK
+5.3 Exclude all -> Files + All children (recursive) -> *put into text field "_*.c"* -> OK
+5.4 Exclude all -> Files + All children (recursive) -> *put into text field "*F16.c"* -> OK
+5.5 Exclude all -> Files + All children (recursive) -> *put into text field "*Functions"* -> OK
+5.6 Apply -> Apply and Close
+6. *Add to main.c:
+	#include "arm_math.h"
+	#define FFT_SIZE 256
+	static float32_t fft_input[FFT_SIZE];
+	static float32_t fft_output[FFT_SIZE];
+	static float32_t fft_mag[FFT_SIZE / 2];
+	volatile uint32_t fft_time_us = 0;
+	volatile uint32_t fft_peak_bin = 0;
+	volatile float32_t fft_peak_val = 0.0f;
+	void fft_benchmark_run(void) {
+    arm_rfft_fast_instance_f32 rfft_inst;
 
-!--- TODO ---!
-Write a manual with steps explaining how to implement CMSIS-DSP into project
-Manual below is for Whetstone
+    /* 1. Inicjalizacja tylko dla 256 punktów (nie ciągnie tabel dla 512..4096 pkt do Flash) */
+    if (arm_rfft_fast_init_256_f32(&rfft_inst) != ARM_MATH_SUCCESS)
+    {
+        return;
+    }
 
+    /* 2. Generacja sygnału testowego: 1 kHz + 0.5 * 15 kHz przy Fs = 48 kHz (jak w AN4841) */
+    const float32_t fs = 48000.0f;
+    for (uint32_t n = 0; n < FFT_SIZE; n++)
+    {
+        float32_t t = (float32_t)n / fs;
+        fft_input[n] = arm_sin_f32(2.0f * PI * 1000.0f * t)
+                     + 0.5f * arm_sin_f32(2.0f * PI * 15000.0f * t);
+    }
 
+    /* 3. Pomiar czasu wykonania samej transformaty + modułu widma */
+    uint32_t start_ms = HAL_GetTick();
+    for (uint32_t iter = 0; iter < 1000; iter++)
+    {
+        /* Uwaga: arm_rfft_fast_f32 modyfikuje bufor wejściowy in-place, więc w pętli benchmarkowej
+           w realnym teście kopiuj sygnał wzorcowy lub mierz pojedyncze wywołanie timerem sprzętowym */
+        arm_rfft_fast_f32(&rfft_inst, fft_input, fft_output, 0);
+        arm_cmplx_mag_f32(fft_output, fft_mag, FFT_SIZE / 2);
+    }
+    fft_time_us = (HAL_GetTick() - start_ms); /* Przy 1000 iteracji 1 ms = 1 us na przebieg */
 
-2. *Press RMB (Right Mouse Button) on CubeIDE project* -> Properties -> C/C++ Build -> Settings -> Tool Settings -> MCU/MPU GCC Linker -> Libraries -> *make sure "Use C math library (-Wl,--start-group -lc -lm -Wl,--end-group)" checkbox is set*
-3. *Add "int whetstone_main(void);" function prototype to main.c* -> *call "whetstone_main();" after initialisation (USER CODE BEGIN 2 section)*
-4. *increase Stack Size to 0x800 in ".ioc" file (STM32CubeMX)*
-4.5*Make sure code in "whetstone.c" looks the same as the code in step 5.*
-5. *Edit "core_portme.c": *
-/* --- Custom --- */
-//#define PRINTOUT
-/* --- End of Custom --- */
-
-/* --- Custom --- */
-//#include <time.h>
-#include <stdarg.h>
-#include <stddef.h>
-#include <stdint.h>
-#include "main.h"
-
-#ifndef WHETSTONE_LOOP
-#define WHETSTONE_LOOP 1000L
-#endif
-/* --- End of Custom --- */
-
-/* --- Custom --- */
-volatile double whetstone_sink = 0.0;
-uint32_t whetstone_time_ms = 0;
-double whetstone_kips = 0.0;
-double whetstone_mwips = 0.0;
-char whetstone_output[512];
-static size_t whetstone_output_idx = 0;
-
-static void whetstone_printf(const char *fmt, ...)
-{
-	if (whetstone_output_idx >= sizeof(whetstone_output) - 1) {
-		return;
-	}
-	va_list args;
-	va_start(args, fmt);
-	int written = vsnprintf(&whetstone_output[whetstone_output_idx],
-	                        sizeof(whetstone_output) - whetstone_output_idx,
-	                        fmt, args);
-	va_end(args);
-
-	if (written > 0) {
-		size_t adv = (size_t)written;
-		if (whetstone_output_idx + adv >= sizeof(whetstone_output)) {
-			whetstone_output_idx = sizeof(whetstone_output) - 1;
-		} else {
-			whetstone_output_idx += adv;
-		}
-	}
+    /* 4. Weryfikacja poprawności widma (dla 1 kHz przy Fs=48 kHz i N=256 prążek ~ 5) */
+    uint32_t max_idx = 0;
+    float32_t max_val = 0.0f;
+    arm_max_f32(&fft_mag[1], (FFT_SIZE / 2) - 1, &max_val, &max_idx);
+    fft_peak_bin = max_idx + 1;
+    fft_peak_val = max_val;
 }
-/* --- End of Custom --- */
 
-/* --- Custom --- */
-//	long startsec, finisec;
-//	float KIPS;
-//	int continuous;
-	uint32_t start_ms, finish_ms;
-
-	whetstone_output_idx = 0;
-	whetstone_output[0] = '\0';
-
-	loopstart = WHETSTONE_LOOP;
-//#ifdef SMALL_PROBLEM_SIZE
-//	loopstart = 2500;
-//#else
-//	loopstart = 100000;		/* see the note about LOOP below */
-//#endif
-//	continuous = 0;
-//
-//	II = 1;		/* start at the first arg (temp use of II here) */
-//	while (II < argc) {
-//		if (strncmp(argv[II], "-c", 2) == 0 || argv[II][0] == 'c') {
-//			continuous = 1;
-//		} else if (atol(argv[II]) > 0) {
-//			loopstart = atol(argv[II]);
-//		} else {
-//			fprintf(stderr, USAGE);
-//			return(1);
-//		}
-//		II++;
-//	}
-/* --- End of Custom --- */
-
-/* --- Custom --- */
-//	startsec = time(0);
-	start_ms = HAL_GetTick();
-/* --- End of Custom --- */
-
-/* --- Custom --- */
-//	finisec = time(0);
-	finish_ms = HAL_GetTick();
-
-	/* Prevent -O3 dead-code elimination */
-	whetstone_sink = X1 + X2 + X3 + X4 + X + Y + Z + E1[1] + E1[2] + E1[3] + E1[4];
-/* --- End of Custom --- */
-
-/* --- Custom --- */
-//	printf("\n");
-//#if 0
-//	if (finisec-startsec <= 0) {
-//		printf("Insufficient duration- Increase the LOOP count\n");
-//		return(1);
-//	}
-//
-//	printf("Loops: %ld, Iterations: %d, Duration: %ld sec.\n",
-//			LOOP, II, finisec-startsec);
-//
-//	KIPS = (100.0*LOOP*II)/(float)(finisec-startsec);
-//	if (KIPS >= 1000.0)
-//		printf("C Converted Double Precision Whetstones: %.1f MIPS\n", KIPS/1000.0);
-//	else
-//		printf("C Converted Double Precision Whetstones: %.1f KIPS\n", KIPS);
-//#endif
-//	if (continuous)
-//		goto LCONT;
-
-	whetstone_time_ms = finish_ms - start_ms;
-	if (whetstone_time_ms == 0) {
-		whetstone_printf("Insufficient duration - Increase WHETSTONE_LOOP\r\n");
-		return 1;
-	}
-
-	double time_sec = (double)whetstone_time_ms / 1000.0;
-	whetstone_kips  = (100.0 * (double)LOOP * (double)II) / time_sec;
-	whetstone_mwips = whetstone_kips / 1000.0;
-
-	uint32_t mwips_int  = (uint32_t)whetstone_mwips;
-	uint32_t mwips_frac = (uint32_t)((whetstone_mwips - (double)mwips_int) * 1000.0);
-
-	whetstone_printf("Loops: %ld, Iterations: %d, Duration: %lu ms | Speed: %lu.%03lu MWIPS (%lu KIPS)\r\n",
-	                 LOOP, II,
-	                 (unsigned long)whetstone_time_ms,
-	                 (unsigned long)mwips_int,
-	                 (unsigned long)mwips_frac,
-	                 (unsigned long)whetstone_kips);
-/* --- End of Custom --- */
+7. *Call 'fft_benchmark_run();' before 'while (1)' loop (in USER CODE 2 section)*

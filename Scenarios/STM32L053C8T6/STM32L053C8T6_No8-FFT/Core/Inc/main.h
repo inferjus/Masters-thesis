@@ -60,8 +60,7 @@ void Error_Handler(void);
 
 /* USER CODE BEGIN Private defines */
 
-//#define DHRYSTONE_NOINLINE	//do not let compilator to inline benchmark code
-#define DHRYSTONE_SMALL_RAM	//make an array used in the benchmark smaller so MCUs with lower RAM can run it
+//#define ARM_MATH_CM0PLUS
 
 
 /* USER CODE END Private defines */
