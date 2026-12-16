@@ -16,6 +16,15 @@
   ******************************************************************************
   */
 
+
+/* How does it work: */
+/* Since some Cortex-M cores do not possess DWT (Data Watchpoint and Trace) unit,
+ * 	SysTick is used in its place to measure execution time of custom FFT benchmark.
+ * 	SysTick has a resolution of 1 millisecond (i.e. it increments once per millisecond),
+ * 	therefore the total time of 1 thousand calculations is numerically equal to 1 call
+ * 	in microseconds.
+ */
+
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
@@ -24,7 +33,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
-#include "arm_math.h"
+#include "fft_benchmark.h"
 
 /* USER CODE END Includes */
 
@@ -35,8 +44,6 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
-#define FFT_SIZE 256
 
 /* USER CODE END PD */
 
@@ -49,21 +56,11 @@
 
 /* USER CODE BEGIN PV */
 
-static float32_t fft_input[FFT_SIZE];
-static float32_t fft_output[FFT_SIZE];
-static float32_t fft_mag[FFT_SIZE / 2];
-
-volatile uint32_t fft_time_us = 0;
-volatile uint32_t fft_peak_bin = 0;
-volatile float32_t fft_peak_val = 0.0f;
-
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 /* USER CODE BEGIN PFP */
-
-void fft_benchmark_run(void);
 
 /* USER CODE END PFP */
 
@@ -163,43 +160,6 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
-
-void fft_benchmark_run(void) {
-    arm_rfft_fast_instance_f32 rfft_inst;
-
-    /* 1. Inicjalizacja tylko dla 256 punktów (nie ciągnie tabel dla 512..4096 pkt do Flash) */
-    if (arm_rfft_fast_init_256_f32(&rfft_inst) != ARM_MATH_SUCCESS)
-    {
-        return;
-    }
-
-    /* 2. Generacja sygnału testowego: 1 kHz + 0.5 * 15 kHz przy Fs = 48 kHz (jak w AN4841) */
-    const float32_t fs = 48000.0f;
-    for (uint32_t n = 0; n < FFT_SIZE; n++)
-    {
-        float32_t t = (float32_t)n / fs;
-        fft_input[n] = arm_sin_f32(2.0f * PI * 1000.0f * t)
-                     + 0.5f * arm_sin_f32(2.0f * PI * 15000.0f * t);
-    }
-
-    /* 3. Pomiar czasu wykonania samej transformaty + modułu widma */
-    uint32_t start_ms = HAL_GetTick();
-    for (uint32_t iter = 0; iter < 1000; iter++)
-    {
-        /* Uwaga: arm_rfft_fast_f32 modyfikuje bufor wejściowy in-place, więc w pętli benchmarkowej
-           w realnym teście kopiuj sygnał wzorcowy lub mierz pojedyncze wywołanie timerem sprzętowym */
-        arm_rfft_fast_f32(&rfft_inst, fft_input, fft_output, 0);
-        arm_cmplx_mag_f32(fft_output, fft_mag, FFT_SIZE / 2);
-    }
-    fft_time_us = (HAL_GetTick() - start_ms); /* Przy 1000 iteracji 1 ms = 1 us na przebieg */
-
-    /* 4. Weryfikacja poprawności widma (dla 1 kHz przy Fs=48 kHz i N=256 prążek ~ 5) */
-    uint32_t max_idx = 0;
-    float32_t max_val = 0.0f;
-    arm_max_f32(&fft_mag[1], (FFT_SIZE / 2) - 1, &max_val, &max_idx);
-    fft_peak_bin = max_idx + 1;
-    fft_peak_val = max_val;
-}
 
 /* USER CODE END 4 */
 

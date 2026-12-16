@@ -101,7 +101,7 @@ int main(void)
   /* Check variables:
    * 	whetstone_mwips		- primary performance indicator in millions of Whetstone instructions per second (KIPS/1000)
    * 	whetstone_kips		- core throughput in thousands of Whetstone instructions per second
-   * 	whetstone_time_ms	- execution time of all modules in miliseconds
+   * 	whetstone_time_ms	- execution time of all modules in milliseconds
    * 	whetstone_output	- text report buffer
    */
 
