@@ -16,18 +16,10 @@
   ******************************************************************************
   */
 
-
-/* How does it work: */
-/* Since some Cortex-M cores do not possess DWT (Data Watchpoint and Trace) unit,
- * 	SysTick is used in its place to measure execution time of custom FFT benchmark.
- * 	SysTick has a resolution of 1 millisecond (i.e. it increments once per millisecond),
- * 	therefore the total time of 1 thousand calculations is numerically equal to 1 call
- * 	in microseconds.
- */
-
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "tim.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
@@ -98,9 +90,10 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
 
-  fft_benchmark_run();
+  fft_benchmark_run(&htim2);
 
   asm("NOP");
 
