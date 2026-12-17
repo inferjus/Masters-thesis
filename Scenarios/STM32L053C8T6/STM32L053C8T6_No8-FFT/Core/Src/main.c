@@ -16,6 +16,60 @@
   ******************************************************************************
   */
 
+/* --- FFT --- */
+/* Fast Fourier Transform - a fast algorithm used to compute Discrete Fourier Transform.
+ *
+ * Discrete Fourier Transform - discrete version of Fourier transform which converts
+ * 	finite sequence of numbers into sequence of the same length that consists of
+ * 	complex values (Re, Im) encoding phase and amplitude of each frequency components.
+ *
+ * Fourier transform - an integral transform that decomposes input function into
+ * 	an output function which describes various frequencies input function
+ * 	consists of.
+ *
+ *
+ * Direct evaluation of DFT requires O(N^2) operations, as for N samples there are
+ * 	N outputs, each one of them requires a sum of N terms.
+ * 	FFT algorithms are faster, as they compute the same results in O(N log2 N) operations.
+ */
+
+/* --- Benchmark --- */
+/* Benchmark created for this scenario measures throughput, i.e. how many signal frames
+ * 	can be fully processed within a 1 second window, measured by a hardware Timer.
+ *	1. 'rfft_inst' stucture is initialised by storing pointers to RFFT Twiddle factors
+ * 		and internal CFFT structure consisting of 128 Re/Im pairs.
+ * 		CFFT structure would consist of 256 real samples, but thanks to Real FFT algorithm
+ * 		'arm_rfft_fast_f32' and the fact input is purely real, 'arm_rfft_fast_f32'
+ *   	packs 256 real samples into 128 complex pairs.
+ *	2. A reference signal 'fft_ref_signal' of 256 samples is generated. It consists of
+ * 		two sinusoids and follows the signal used in AN4841 Application Note
+ * 		("Digital signal processing for STM32 microcontrollers using CMSIS").
+ * 	3. Hardware Timer is prepared. It operates at a frequency of 10 kHz.
+ * 		After it's started, loop of processing pipelines begins	and is repeated
+ * 		NO_OF_MEASUREMENTS times. Once the Timer fires an interrupt after 1 second of working
+ * 		it stops, sets 'done' flag, loop is stopped and number of fully processed signals
+ * 		is recorded (including the one being computed while Timer fires an interrupt).
+ * 	4. The processing pipeline iteration consists of four operations:
+ * 		4.1. copying 'fft_ref_signal' to working buffer, so every iteration computes
+ * 				the exact same data;
+ * 		4.2. computing the forward Real FFT;
+ * 		4.3. computing the magnitude spectrum sqrt(Re^2 + Im^2) for the first half of
+ *				the spectrum (128 bins = FFT_SIZE / 2);
+ * 		4.4. incrementing counter of fully processed frames.
+ * 	5. Final validation and metrics are calculated (using the last iteration's spectrum):
+ * 		5.1. 'arm_max_f32' finds the dominant peak amplitude and its index in
+ * 				'fft_magnitude[1..127]'. Since the 1kHz wave has amplitude 1.0,
+ * 				stronget than 15KHz wave's amplitude of 0.5, expected 'peak_bin' is
+ * 				at bin 5, ~1kHz at 187.5Hz/bin (5 * 187.5Hz = 937.5Hz ≈ 1kHz);
+ * 		5.2. average number of pipelines per second 'mean_fft_per_sec' is calculated;
+ * 		5.3. time of single pipeline 'single_run_us' is estimated;
+ * 		5.4. 'bin80_val' reads 'fft_magnitude[80]' (15000 / 187.5 = bin 80.0).
+ * 				Because 15 kHz fits an exact integer number of periods (80) into the 256-sample
+ * 				window, it has no self-leakage and verifies both high-frequency placement
+ * 				and amplitude scaling (expected: 0.5 * 128 = 64.0; measured ~63.71 due to
+ * 				the minor leakage tail from 1kHz).
+ */
+
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
@@ -65,8 +119,7 @@ void SystemClock_Config(void);
   * @brief  The application entry point.
   * @retval int
   */
-int main(void)
-{
+int main(void) {
 
   /* USER CODE BEGIN 1 */
 

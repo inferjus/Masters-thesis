@@ -89,6 +89,9 @@ void fft_benchmark_run(TIM_HandleTypeDef *timer) {
 			arm_cmplx_mag_f32(fft_complex_out, fft_magnitude, FFT_SIZE / 2U);
 
 			counter++;
+
+			/* when timer stops, the last loop iteration is completed and
+			   taken into account by 'counter' */
 		}
 
 		fft_result.counts[i] = counter;
